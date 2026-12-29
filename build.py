@@ -199,3 +199,5 @@ if __name__ == "__main__":
     if len(st) < 3000 or not any(s["status"] for s in st):
         raise SystemExit("Data looks incomplete, so the live site has been left as it is.")
     build(st)
+      for f in OUT.rglob("*.html"):
+        f.write_text(f.read_text(encoding="utf-8").replace('index.html"', '"'), encoding="utf-8")
