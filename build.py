@@ -145,8 +145,7 @@ def build(st):
                 '.bindPopup(`<a href="${u}/index.html">${n}</a>`).addTo(m));m.fitBounds(P.map(p=>[p[0],p[1]]))</script>')
     page("faqs/index.html", "FAQs", '<h1>Frequently asked questions</h1><div class="faq">'
          + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQS) + "</div>", now)
-    flags = "".join(flag(c) for _, c in NAV)
-    home = f"<h1>Visiting every station <span class='flags'>{flags}</span></h1>" + INTRO + overview + "<h2>All countries</h2>" + stats(st)
+    home = "<h1>Visiting every station</h1>" + INTRO + overview + "<h2>All countries</h2>" + stats(st)
     for c in countries:
         group = [s for s in st if s["country"] == c]; code = group[0]["code"]
         home += f'<section><h2><a href="{code}/index.html">{flag(code)}{escape(c)}</a></h2>{stats(group)}</section>'
