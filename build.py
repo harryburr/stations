@@ -121,7 +121,7 @@ def page(path, title, body, updated):
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flag-icons/7.2.3/css/flag-icons.min.css">
 <link rel="stylesheet" href="{root}style.css">
-<header><a href="{root}index.html">Harry Burr’s stations</a><nav>{"".join(f'<a href="{root}{c}/index.html">{escape(n)}</a>' for n, c in NAV)}<a href="{root}faqs/index.html">FAQs</a></nav></header><main>{body}</main>
+<header><a href="{root}index.html">Harry Burr’s stations</a><nav>{"".join(f'<a href="{root}{c}/index.html">{flag(c)}{escape(n)}</a>' for n, c in NAV)}<a href="{root}faqs/index.html">FAQs</a></nav></header><main>{body}</main>
 <footer>Last updated {updated}</footer></html>""", encoding="utf-8")
 
 def stats(st):
