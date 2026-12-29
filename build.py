@@ -121,7 +121,7 @@ def page(path, title, body, updated):
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flag-icons/7.2.3/css/flag-icons.min.css">
 <link rel="stylesheet" href="{root}style.css">
-<header><a href="{root}index.html">Harry Burr’s stations</a><nav>{"".join(f'<a href="{root}{c}/index.html">{flag(c)}{escape(n)}</a>' for n, c in NAV)}<a href="{root}faqs/index.html">FAQs</a></nav></header><main>{body}</main>
+<header><a href="{root}index.html">Harry Burr’s stations</a><nav>{"".join(f'<a href="{root}{c}/index.html">{flag(c)}{escape(n)}</a>' for n, c in NAV)}<span class="break"></span><a href="{root}calendar/index.html">Calendar</a><a href="{root}faqs/index.html">FAQs</a></nav></header><main>{body}</main>
 <footer>Last updated {updated}</footer></html>""", encoding="utf-8")
 
 def stats(st):
@@ -133,6 +133,64 @@ def stats(st):
             f'<p class="key"><span class="PLAT">Got off at {plat:,}</span><span class="CALL">Called at {call_-plat:,}</span>'
             f'<span class="NONE">Not yet visited {n-call_:,}</span></p>')
 
+def calendar_page(st, countries, updated):
+    days = {}
+    for s in st:
+        iso = lambda d: datetime.strptime(d, "%d %B %Y").strftime("%Y-%m-%d")
+        found = {}
+        if s["call"] and s["status"]: found.setdefault(iso(s["call"]), [0, 0])[0] = 1
+        if s["plat"] and s["status"] == "PLAT": found.setdefault(iso(s["plat"]), [0, 0])[1] = 1
+        for day, kinds in found.items():
+            days.setdefault(day, []).append([s["name"], s["code"], s["slug"], *kinds])
+    data = json.dumps(days, ensure_ascii=False).replace("<", "\\u003c")
+    opts = "".join(f'<label><input type="radio" name="c" value="{v}"{"" if v else " checked"}><span>{escape(t)}</span></label>'
+                   for v, t in [("", "All countries")] + [(code, name) for name, code in countries])
+    kinds = "".join(f'<label><input type="radio" name="t" value="{v}"{"" if v else " checked"}><span>{t}</span></label>'
+                    for v, t in [("", "All visits"), ("PLAT", "Got off at"), ("CALL", "Called at")])
+    page("calendar/index.html", "Calendar", f"""<h1>Calendar</h1>
+<p>Choose a date to see the stations first called at or got off at that day.</p>
+<details class="drop" id="d"><summary>All countries</summary><div role="radiogroup" aria-label="Country">{opts}</div></details>
+<details class="drop" id="k"><summary>All visits</summary><div role="radiogroup" aria-label="Type of visit">{kinds}</div></details>
+<div class="month"><button data-m="-12" aria-label="Previous year">«</button><button data-m="-1" aria-label="Previous month">‹</button>
+<h2 id="title" aria-live="polite"></h2>
+<button data-m="1" aria-label="Next month">›</button><button data-m="12" aria-label="Next year">»</button></div>
+<div class="cal" id="cal"></div>
+<h2 id="day"></h2><ul id="list"></ul>
+<script>
+const D={data};
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const val=e=>e.querySelector(':checked').value;
+const on=key=>(D[key]||[]).filter(x=>(!val(d)||x[1]==val(d))&&(!val(k)||x[val(k)=='CALL'?3:4]));
+const fmt=(k,o)=>new Date(k+'T12:00:00Z').toLocaleDateString('en-GB',{{timeZone:'UTC',...o}});
+const now=new Date(), today=`${{now.getFullYear()}}-${{pad(now.getMonth()+1)}}-${{pad(now.getDate())}}`;
+const hash=location.hash.slice(1), start=/^\\d{{4}}-\\d\\d-\\d\\d$/.test(hash)?hash:today;
+let y=+start.slice(0,4), m=+start.slice(5,7)-1, sel=start;
+function draw(){{
+ $('title').textContent=fmt(`${{y}}-${{pad(m+1)}}-01`,{{month:'long',year:'numeric'}});
+ let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<b>${{x}}</b>`).join('');
+ h+='<i></i>'.repeat((new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7);
+ for(let i=1;i<=new Date(Date.UTC(y,m+1,0)).getUTCDate();i++){{
+  const k=`${{y}}-${{pad(m+1)}}-${{pad(i)}}`, n=on(k).length;
+  h+=`<button data-k="${{k}}" class="${{n?'has':''}}" aria-pressed="${{k==sel}}" aria-label="${{i}}, ${{n}} stations">${{i}}${{n?`<small>${{n}}</small>`:''}}</button>`;
+ }}
+ $('cal').innerHTML=h;
+ const items=on(sel).sort((a,b)=>a[0].localeCompare(b[0]));
+ $('day').textContent=fmt(sel,{{day:'numeric',month:'long',year:'numeric'}});
+ $('list').innerHTML=items.map(([n,c,u,call,plat])=>{{const t=plat&&val(k)!='CALL'?'PLAT':'CALL';return `<li><a href="../${{c}}/${{u}}/index.html"><span class="fi fi-${{c=='uk'?'gb':c}}"></span>${{esc(n)}}</a><span class="tag ${{t}}">${{t=='PLAT'?'Got off at':'Called at'}}</span></li>`}}).join('')||'<li>No stations on this date.</li>';
+}}
+$('cal').onclick=e=>{{const b=e.target.closest('button');if(b){{sel=b.dataset.k;draw()}}}};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{{
+ const t=new Date(Date.UTC(y,m+ +b.dataset.m,1));y=t.getUTCFullYear();m=t.getUTCMonth();
+ const p=`${{y}}-${{pad(m+1)}}`;sel=Object.keys(D).sort().find(k=>k.startsWith(p)&&on(k).length)||p+'-01';draw()}});
+for(const e of [d,k]){{
+ e.onchange=()=>{{e.querySelector('summary').textContent=e.querySelector(':checked+span').textContent;draw()}};
+ e.onclick=ev=>{{if(ev.target.matches('input'))e.open=false}};
+ document.addEventListener('click',ev=>{{if(!e.contains(ev.target))e.open=false}});
+}}
+draw();
+</script>""", updated)
+
 def build(st):
     shutil.rmtree(OUT, ignore_errors=True); OUT.mkdir()
     shutil.copy("style.css", OUT)
@@ -143,6 +201,7 @@ def build(st):
     overview = (f'<div id="map"></div>{LEAFLET}<script>const m=L.map("map",{{preferCanvas:true}}),P={pts},C={json.dumps(COLOUR)};'
                 f'{TILES}.addTo(m);P.forEach(([a,o,s,n,u])=>L.circleMarker([a,o],{{radius:3,weight:.5,color:"#14293F",fillColor:C[s],fillOpacity:1}})'
                 '.bindPopup(`<a href="${u}/index.html">${n}</a>`).addTo(m));m.fitBounds(P.map(p=>[p[0],p[1]]))</script>')
+    calendar_page(st, NAV, now)
     page("faqs/index.html", "FAQs", '<h1>Frequently asked questions</h1><div class="faq">'
          + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQS) + "</div>", now)
     home = "<h1>Visiting every station</h1>" + INTRO + overview + "<h2>All countries</h2>" + stats(st)
@@ -179,7 +238,9 @@ document.addEventListener('click',e=>{{if(!d.contains(e.target))d.open=false}});
             details = (("First called at", s["call"] or ("Date not recorded" if s["status"] else "Not yet")),
                        ("First got off at", s["plat"] or ("Date not recorded" if s["status"] == "PLAT" else "Not yet")),
                        ("Region", s["region"]), ("Station operator", s["operator"]))
-            facts = "".join(f"<div><dt>{k}</dt><dd>{escape(v)}</dd></div>" for k, v in details if v)
+            linked = {d: f'<a href="../../calendar/index.html#{datetime.strptime(d, "%d %B %Y"):%Y-%m-%d}">{d}</a>'
+                      for d in (s["call"], s["plat"]) if d}
+            facts = "".join(f"<div><dt>{k}</dt><dd>{linked.get(v) or escape(v)}</dd></div>" for k, v in details if v)
             extra = ""
             if s["pos"]:
                 extra = (f'<div id="map"></div>{LEAFLET}<script>const p={json.dumps(s["pos"])},m=L.map("map").setView(p,15);'
@@ -206,4 +267,4 @@ if __name__ == "__main__":
         raise SystemExit("Data looks incomplete, so the live site has been left as it is.")
     build(st)
     for f in OUT.rglob("*.html"):
-        f.write_text(f.read_text(encoding="utf-8").replace('index.html"', '"'), encoding="utf-8")
+        f.write_text(f.read_text(encoding="utf-8").replace('index.html"', '"').replace('index.html#', '#'), encoding="utf-8")
