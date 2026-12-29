@@ -30,3 +30,12 @@ summary::after{content:"";width:.45em;height:.45em;border:solid #173A5F;border-w
 .tag{display:inline-block;width:8.5rem;padding:0;text-align:center;flex:none}
 nav{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin-top:.5rem}header nav a{font:400 .95rem Figtree,sans-serif;text-decoration:underline}.faq details{margin:.5rem 0}.faq p{padding:0 .5rem}
 .flags{display:inline-block;white-space:nowrap;font-size:.75em}
+/* Station pages */
+.station{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin:1.5rem 0}
+.station h1{margin:0;overflow-wrap:anywhere}
+.facts{margin:0;border-top:2px solid #AAD2F3}
+.facts div{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px solid #dbe6f0}
+.facts dt{font-weight:400}.facts dd{margin:0;font-weight:600;text-align:right}
+.facts~#map{margin-top:1.5rem;border-radius:6px}
+header+main .pager{display:flex;justify-content:space-between;gap:1rem;margin-top:1.5rem}
+.pager small{display:block;color:#14293F}.pager a:last-child{text-align:right}

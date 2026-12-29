@@ -174,17 +174,23 @@ d.onclick=e=>{{if(e.target.matches('input'))d.open=false}};
 d.onkeydown=e=>{{if(e.key=='Escape'||e.key=='Enter'&&e.target.matches('input')){{d.open=false;d.querySelector('summary').focus()}}}};
 document.addEventListener('click',e=>{{if(!d.contains(e.target))d.open=false}});
 </script>""", now)
-        for s in group:
-            rows = [("First called at", s["call"]), ("First got off at", s["plat"]), ("Region", s["region"]),
-                    ("County or area", s["county"]), ("Station operator", s["operator"])]
+        for i, s in enumerate(group):
+            key = s["status"] or "NONE"
+            details = (("First called at", s["call"] or ("Date not recorded" if s["status"] else "Not yet")),
+                       ("First got off at", s["plat"] or ("Date not recorded" if s["status"] == "PLAT" else "Not yet")),
+                       ("Region", s["region"]), ("Station operator", s["operator"]))
+            facts = "".join(f"<div><dt>{k}</dt><dd>{escape(v)}</dd></div>" for k, v in details if v)
             extra = ""
             if s["pos"]:
                 extra = (f'<div id="map"></div>{LEAFLET}<script>const p={json.dumps(s["pos"])},m=L.map("map").setView(p,15);'
                          f'{TILES}.addTo(m);L.circleMarker(p,{{radius:9,weight:2,color:"#14293F",fillColor:"{COLOUR[s["status"]]}",fillOpacity:1}}).addTo(m)</script>')
+            links = "".join(f'<a href="../{n["slug"]}/index.html"><small>{t}</small>{escape(n["name"])}</a>'
+                            for t, n in (("Previous", group[i - 1]), ("Next", group[(i + 1) % len(group)])))
             page(f"{code}/{s['slug']}/index.html", s["name"],
-                 f'<p><a href="../index.html">{flag(code)}{escape(c)}</a></p><h1>{escape(s["name"])}</h1>'
-                 f'<p><span class="tag {s["status"] or "NONE"}">{LABEL[s["status"]]}</span></p><dl>'
-                 + "".join(f"<dt>{k}</dt><dd>{escape(v)}</dd>" for k, v in rows if v) + "</dl>" + extra, now)
+                 f'<p><a href="../index.html">{flag(code)}{escape(c)}</a></p>'
+                 f'<div class="station"><h1>{escape(s["name"])}</h1><span class="tag {key}">{LABEL[s["status"]]}</span></div>'
+                 f'<dl class="facts">{facts}</dl>{extra}'
+                 f'<nav class="pager" aria-label="Stations in alphabetical order">{links}</nav>', now)
     page("index.html", "Stations", home, now)
     for c in countries:
         g = [s for s in st if s["country"] == c]
