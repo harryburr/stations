@@ -1,0 +1,32 @@
+body{margin:0;background:#fff;color:#14293F;font:17px/1.55 Figtree,system-ui,sans-serif}
+header{background:#14293F;padding:1rem max(1rem,50% - 22rem);border-bottom:6px solid #AAD2F3}
+header a{color:#fff;font:600 1.1rem 'Space Grotesk',sans-serif;text-decoration:none}
+main,footer{max-width:44rem;margin:auto;padding:1rem}
+h1,h2{font-family:'Space Grotesk',sans-serif;line-height:1.15}h1{font-size:2.3rem}
+a{color:#173A5F}section{border-top:2px solid #AAD2F3}
+.bar{position:relative;height:14px;background:#E97C7C;border-radius:7px;overflow:hidden}
+.bar i,.bar b{position:absolute;inset:0 auto 0 0;background:#F29A38}.bar b{background:#5CBF83}
+#map{height:420px;margin:1rem 0}
+input[type=search],summary{font:inherit;padding:.5rem;border:1px solid #2D6DA8;border-radius:6px;background:#fff;color:#14293F}
+ul{list-style:none;padding:0}li{display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid #dbe6f0}
+li[hidden]{display:none}
+dt{font-weight:600}dd{margin:0 0 .7rem}footer{font-size:.9rem;border-top:1px solid #AAD2F3}
+.PLAT{--s:#5CBF83}.CALL{--s:#F29A38}.NONE{--s:#E97C7C}
+.tag{background:var(--s);border-radius:99px;padding:0 .7rem;font-size:1rem;font-weight:600;white-space:nowrap;align-self:center}
+.key{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:.9rem}
+.key span::before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--s);margin-right:.4em}
+.drop{display:inline-block;position:relative;vertical-align:top;min-width:12rem}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:.45em;height:.45em;border:solid #173A5F;border-width:0 2px 2px 0;transform:rotate(45deg);align-self:center}
+.drop[open] summary::after{transform:rotate(225deg)}
+.drop div{position:absolute;z-index:1000;left:0;right:0;margin-top:4px;background:#fff;border:1px solid #2D6DA8;border-radius:6px;overflow:hidden}
+.drop label{display:block;position:relative;cursor:pointer}
+.drop input{position:absolute;opacity:0}
+.drop label span{display:block;padding:.45rem .7rem}
+.drop label:hover span,.drop input:focus-visible+span{background:#AAD2F3}
+.drop input:checked+span{background:#173A5F;color:#fff}
+.fi{margin-right:.4em}
+.tag{display:inline-block;width:8.5rem;padding:0;text-align:center;flex:none}
+nav{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin-top:.5rem}header nav a{font:400 .95rem Figtree,sans-serif;text-decoration:underline}.faq details{margin:.5rem 0}.faq p{padding:0 .5rem}
+.flags{display:inline-block;white-space:nowrap;font-size:.75em}
