@@ -225,23 +225,24 @@ const P={pts};
 const v=()=>d.querySelector(':checked').value;
 let m, markers;
 
-if(P.length){
- m=L.map('map',{preferCanvas:true});
+if(P.length){{
+ m=L.map('map',{{preferCanvas:true}});
  {TILES}.addTo(m);
  markers=L.layerGroup().addTo(m);
-}
+}}
 
-const go=()=>{
- const term=q.value.trim().toLowerCase(), status=v();
+const go=()=>{{
+ const term=q.value.trim().toLowerCase();
+ const status=v();
 
- // Update the station list
- document.querySelectorAll('li').forEach(l=>{
+ // Filter the station list
+ document.querySelectorAll('li').forEach(l=>{{
   const name=l.querySelector('a').textContent.toLowerCase();
   l.hidden=!(name.includes(term)&&(!status||l.dataset.s==status));
- });
+ }});
 
- // Update the map to show only matching stations
- if(markers){
+ // Filter the map markers
+ if(markers){{
   markers.clearLayers();
 
   const visible=P.filter(([a,o,s,n,u])=>
@@ -249,46 +250,52 @@ const go=()=>{
   );
 
   visible.forEach(([a,o,s,n,u])=>
-   L.circleMarker([a,o],{
+   L.circleMarker([a,o],{{
     radius:4,
     weight:1,
     fillOpacity:.9,
     color:'#14293F',
     fillColor:s=='PLAT'?'#5CBF83':s?'#F29A38':'#E97C7C'
-   })
-   .bindPopup(`<a href="${u}/index.html">${n}</a>`)
+   }})
+   .bindPopup(`<a href="${{u}}/index.html">${{n}}</a>`)
    .addTo(markers)
   );
 
-  if(visible.length){
-   m.fitBounds(visible.map(p=>[p[0],p[1]]),{padding:[20,20]});
-  }
- }
-};
+  if(visible.length){{
+   m.fitBounds(
+    visible.map(p=>[p[0],p[1]]),
+    {{padding:[20,20]}}
+   );
+  }}
+ }}
+}};
 
 q.oninput=go;
 
-d.onchange=()=>{
+d.onchange=()=>{{
  d.querySelector('summary').textContent=
   d.querySelector(':checked+span').textContent;
  go();
-};
+}};
 
-d.onclick=e=>{if(e.target.matches('input'))d.open=false};
+d.onclick=e=>{{
+ if(e.target.matches('input'))d.open=false;
+}};
 
-d.onkeydown=e=>{
- if(e.key=='Escape'||e.key=='Enter'&&e.target.matches('input')){
+d.onkeydown=e=>{{
+ if(e.key=='Escape'||e.key=='Enter'&&e.target.matches('input')){{
   d.open=false;
   d.querySelector('summary').focus();
- }
-};
+ }}
+}};
 
-document.addEventListener('click',e=>{
+document.addEventListener('click',e=>{{
  if(!d.contains(e.target))d.open=false;
-});
+}});
 
 go();
 </script>
+
         for i, s in enumerate(group):
             key = s["status"] or "NONE"
             details = (("First called at", s["call"] or ("Date not recorded" if s["status"] else "Not yet")),
