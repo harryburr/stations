@@ -219,83 +219,20 @@ def build(st):
 <details class="drop" id="d"><summary>All stations</summary><div role="radiogroup" aria-label="Status"><label><input type="radio" name="f" value="" checked><span>All stations</span></label><label><input type="radio" name="f" value="PLAT"><span>Got off at</span></label><label><input type="radio" name="f" value="CALL"><span>Called at</span></label><label><input type="radio" name="f" value="NONE"><span>Not yet visited</span></label></div></details>
 <ul>{items}</ul>
 {LEAFLET}
-
 <script>
 const P={pts};
+if(P.length){{const m=L.map('map',{{preferCanvas:true}});
+{TILES}.addTo(m);
+P.forEach(([a,o,s,n,u])=>L.circleMarker([a,o],{{radius:4,weight:1,fillOpacity:.9,color:'#14293F',fillColor:s=='PLAT'?'{COLOUR['PLAT']}':s?'{COLOUR['CALL']}':'{COLOUR['']}'}}).bindPopup(`<a href="${{u}}/index.html">${{n}}</a>`).addTo(m));
+m.fitBounds(P.map(p=>[p[0],p[1]]))}}
+const go=()=>document.querySelectorAll('li').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(q.value.toLowerCase())||(v()&&l.dataset.s!=v()));
 const v=()=>d.querySelector(':checked').value;
-let m, markers;
-
-if(P.length){{
- m=L.map('map',{{preferCanvas:true}});
- {TILES}.addTo(m);
- markers=L.layerGroup().addTo(m);
-}}
-
-const go=()=>{{
- const term=q.value.trim().toLowerCase();
- const status=v();
-
- // Filter the station list
- document.querySelectorAll('li').forEach(l=>{{
-  const name=l.querySelector('a').textContent.toLowerCase();
-  l.hidden=!(name.includes(term)&&(!status||l.dataset.s==status));
- }});
-
- // Filter the map markers
- if(markers){{
-  markers.clearLayers();
-
-  const visible=P.filter(([a,o,s,n,u])=>
-   (!status||s==status)&&n.toLowerCase().includes(term)
-  );
-
-  visible.forEach(([a,o,s,n,u])=>
-   L.circleMarker([a,o],{{
-    radius:4,
-    weight:1,
-    fillOpacity:.9,
-    color:'#14293F',
-    fillColor:s=='PLAT'?'#5CBF83':s?'#F29A38':'#E97C7C'
-   }})
-   .bindPopup(`<a href="${{u}}/index.html">${{n}}</a>`)
-   .addTo(markers)
-  );
-
-  if(visible.length){{
-   m.fitBounds(
-    visible.map(p=>[p[0],p[1]]),
-    {{padding:[20,20]}}
-   );
-  }}
- }}
-}};
-
 q.oninput=go;
-
-d.onchange=()=>{{
- d.querySelector('summary').textContent=
-  d.querySelector(':checked+span').textContent;
- go();
-}};
-
-d.onclick=e=>{{
- if(e.target.matches('input'))d.open=false;
-}};
-
-d.onkeydown=e=>{{
- if(e.key=='Escape'||e.key=='Enter'&&e.target.matches('input')){{
-  d.open=false;
-  d.querySelector('summary').focus();
- }}
-}};
-
-document.addEventListener('click',e=>{{
- if(!d.contains(e.target))d.open=false;
-}});
-
-go();
-</script>
-
+d.onchange=()=>{{d.querySelector('summary').textContent=d.querySelector(':checked+span').textContent;go()}};
+d.onclick=e=>{{if(e.target.matches('input'))d.open=false}};
+d.onkeydown=e=>{{if(e.key=='Escape'||e.key=='Enter'&&e.target.matches('input')){{d.open=false;d.querySelector('summary').focus()}}}};
+document.addEventListener('click',e=>{{if(!d.contains(e.target))d.open=false}});
+</script>""", now)
         for i, s in enumerate(group):
             key = s["status"] or "NONE"
             details = (("First called at", s["call"] or ("Date not recorded" if s["status"] else "Not yet")),
