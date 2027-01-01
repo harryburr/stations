@@ -221,11 +221,12 @@ def build(st):
 {LEAFLET}
 <script>
 const P={pts};
+const M={{}};
 if(P.length){{const m=L.map('map',{{preferCanvas:true}});
 {TILES}.addTo(m);
-P.forEach(([a,o,s,n,u])=>L.circleMarker([a,o],{{radius:4,weight:1,fillOpacity:.9,color:'#14293F',fillColor:s=='PLAT'?'{COLOUR['PLAT']}':s?'{COLOUR['CALL']}':'{COLOUR['']}'}}).bindPopup(`<a href="${{u}}/index.html">${{n}}</a>`).addTo(m));
+P.forEach(([a,o,s,n,u])=>(M[u]=[L.circleMarker([a,o],{{radius:4,weight:1,fillOpacity:.9,color:'#14293F',fillColor:s=='PLAT'?'{COLOUR['PLAT']}':s?'{COLOUR['CALL']}':'{COLOUR['']}'}}).bindPopup(`<a href="${{u}}/index.html">${{n}}</a>`).addTo(m),m]));
 m.fitBounds(P.map(p=>[p[0],p[1]]))}}
-const go=()=>document.querySelectorAll('li').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(q.value.toLowerCase())||(v()&&l.dataset.s!=v()));
+const go=()=>document.querySelectorAll('li').forEach(l=>{{l.hidden=!l.textContent.toLowerCase().includes(q.value.toLowerCase())||(v()&&l.dataset.s!=v());const x=M[l.querySelector('a').getAttribute('href').split('/')[0]];if(x)l.hidden?x[0].remove():x[0].addTo(x[1])}});
 const v=()=>d.querySelector(':checked').value;
 q.oninput=go;
 d.onchange=()=>{{d.querySelector('summary').textContent=d.querySelector(':checked+span').textContent;go()}};
